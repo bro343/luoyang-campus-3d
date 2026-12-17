@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>洛阳职业技术学院 · 伊滨校区 步行参观</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:#8fc3e8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  #app{position:fixed;inset:0}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+
+  .top-left{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:20;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.55);display:flex;align-items:center;gap:10px;pointer-events:none}
+  .logo{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;background:rgba(15,45,75,.45);backdrop-filter:blur(6px);font-size:15px;font-weight:700}
+  .school-name{font-size:15px;font-weight:700;letter-spacing:.5px}
+  .school-sub{font-size:10px;opacity:.85;margin-top:2px}
+
+  .top-center{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:6px;flex-wrap:nowrap;max-width:92vw;overflow-x:auto;padding:2px 4px;scrollbar-width:none}
+  .top-center::-webkit-scrollbar{display:none}
+  .pill{border:1px solid rgba(255,255,255,.35);background:rgba(20,35,50,.58);color:#fff;padding:6px 11px;border-radius:999px;font-size:12px;white-space:nowrap;backdrop-filter:blur(8px);cursor:pointer}
+  .pill.active{background:#e8b84a;color:#2b1e00;border-color:#ffe49a;font-weight:600}
+  .pill:active{transform:scale(.96)}
+
+  .bottom-left{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(118px,calc(env(safe-area-inset-bottom) + 108px));z-index:20;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.65);pointer-events:none}
+  .cam-mode{font-size:11px;opacity:.9;margin-bottom:4px}
+  .loc-name{font-size:24px;font-weight:700;letter-spacing:1px}
+  .loc-btns{display:flex;gap:8px;margin-top:8px;pointer-events:auto}
+  .loc-btn{background:rgba(18,32,46,.62);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:11px;padding:5px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+
+  .right-tip{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(118px,calc(env(safe-area-inset-bottom) + 108px));z-index:20;color:#fff;font-size:11px;background:rgba(18,32,46,.58);border:1px solid rgba(255,255,255,.25);padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+
+  #joyWrap{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:126px;height:126px;z-index:25;touch-action:none}
+  #joyBase{position:absolute;inset:0;border-radius:50%;background:rgba(15,30,45,.32);border:2px solid rgba(255,255,255,.36);backdrop-filter:blur(5px)}
+  #joyKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 4px 16px rgba(0,0,0,.35);border:2px solid rgba(110,195,255,.95)}
+
+  #runBtn{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:25;width:82px;height:82px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(20,40,60,.58);color:#fff;font-size:14px;font-weight:700;backdrop-filter:blur(8px)}
+  #runBtn.active{background:rgba(45,155,255,.82);border-color:#aee3ff}
+
+  #toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:30;background:rgba(12,24,38,.8);color:#fff;padding:8px 14px;border-radius:999px;font-size:12px;opacity:0;transition:.25s;pointer-events:none;border:1px solid rgba(255,255,255,.2)}
+  #toast.show{opacity:1}
+
+  #menu{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:28;background:rgba(12,24,38,.86);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:10px;display:none;grid-template-columns:1fr 1fr;gap:6px;width:min(92vw,360px);backdrop-filter:blur(10px)}
+  #menu.show{display:grid}
+  #menu button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px;border-radius:8px;font-size:12px}
+
+  #loading{position:fixed;inset:0;z-index:99;background:#0f2236;color:#dff2ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:14px}
+  .spinner{width:34px;height:34px;border:3px solid rgba(255,255,255,.25);border-top-color:#7fd4ff;border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div class="top-left">
+  <div class="logo">洛</div>
+  <div>
+    <div class="school-name">洛阳职业技术学院</div>
+    <div class="school-sub">洛阳 · 伊滨校区 / 步行参观</div>
+  </div>
+</div>
+
+<div class="top-center">
+  <button class="pill" id="btnTour">建筑导览</button>
+  <button class="pill active" id="btnDay">☀️ 晴日</button>
+  <button class="pill" id="btnSunset">🌇 夕照</button>
+  <button class="pill" id="btnQuality">精细</button>
+  <button class="pill" id="btnView">视角</button>
+  <button class="pill" id="btnReset">复位</button>
+</div>
+
+<div id="menu">
+  <button data-go="gate">南校门</button>
+  <button data-go="library">图书馆</button>
+  <button data-go="teach">教学楼群</button>
+  <button data-go="dorm">宿舍生活区</button>
+  <button data-go="canteen">学生食堂</button>
+  <button data-go="field">田径操场</button>
+  <button data-go="lake">中心景观湖</button>
+  <button data-go="training">综合实训楼</button>
+</div>
+
+<div class="bottom-left">
+  <div class="cam-mode" id="camMode">— 第三人称 | 距图书馆 45 米</div>
+  <div class="loc-name" id="locName">图书馆</div>
+  <div class="loc-btns">
+    <button class="loc-btn" id="btnNear">换个地点</button>
+    <button class="loc-btn" id="btnToggleView">第一人称 V</button>
+  </div>
+</div>
+
+<div class="right-tip">快走 (Shift)</div>
+
+<div id="joyWrap">
+  <div id="joyBase"></div>
+  <div id="joyKnob"></div>
+</div>
+<button id="runBtn">奔跑</button>
+<div id="toast"></div>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <div id="loadText">正在加载 3D 校园场景…</div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+const loadingEl = document.getElementById('loading');
+const toastEl = document.getElementById('toast');
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>toastEl.classList.remove('show'), 1800);
+}
+
+// ---------- 渲染器 ----------
+const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.getElementById('app').appendChild(renderer.domElement);
+
+// ---------- 场景与相机 ----------
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xc9e0f5, 130, 420);
+
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth/window.innerHeight, 0.1, 800);
+camera.position.set(0, 6, 58);
+
+// ---------- 天空 ----------
+function makeSkyTexture(day=true){
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0,0,0,512);
+  if(day){
+    g.addColorStop(0,'#3f86d6');
+    g.addColorStop(0.45,'#83bdea');
+    g.addColorStop(0.78,'#cfe4f5');
+    g.addColorStop(1,'#e8f1f7');
+  }else{
+    g.addColorStop(0,'#2b416d');
+    g.addColorStop(0.42,'#7b6b8f');
+    g.addColorStop(0.72,'#e29d74');
+    g.addColorStop(1,'#f5c89e');
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,1024,512);
+
+  // 云层
+  ctx.globalAlpha = day ? 0.55 : 0.35;
+  for(let i=0;i<26;i++){
+    const x = (i*137)%1024;
+    const y = 60 + (i*53)%180;
+    const r = 28 + (i*19)%44;
+    const rg = ctx.createRadialGradient(x,y,4,x,y,r);
+    rg.addColorStop(0, day?'rgba(255,255,255,.95)':'rgba(255,220,190,.9)');
+    rg.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const skyMat = new THREE.MeshBasicMaterial({ map: makeSkyTexture(true), side: THREE.BackSide, fog:false });
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(520, 32, 24), skyMat);
+scene.add(skyDome);
+
+// ---------- 灯光 ----------
+const hemi = new THREE.HemisphereLight(0xffffff, 0x637a8f, 1.05);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xfff4df, 2.4);
+sun.position.set(70, 110, 60);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -120;
+sun.shadow.camera.right = 120;
+sun.shadow.camera.top = 120;
+sun.shadow.camera.bottom = -120;
+sun.shadow.camera.near = 10;
+sun.shadow.camera.far = 320;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+const fillLight = new THREE.DirectionalLight(0x9cc8ff, 0.55);
+fillLight.position.set(-60, 45, -80);
+scene.add(fillLight);
+
+// ---------- 程序贴图 ----------
+function makePavingTexture(){
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#c9c7c2';
+  ctx.fillRect(0,0,512,512);
+  // 细微噪点
+  for(let i=0;i<9000;i++){
+    const v = 185 + Math.random()*40;
+    ctx.fillStyle = `rgba(${v},${v},${v-3},0.18)`;
+    ctx.fillRect(Math.random()*512, Math.random()*512, 2, 2);
+  }
+  // 大块石材拼缝
+  ctx.strokeStyle = 'rgba(92,96,100,0.42)';
+  ctx.lineWidth = 3;
+  for(let i=0;i<=512;i+=128){
+    ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,512); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(512,i); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth = 1;
+  for(let i=2;i<=512;i+=128){
+    ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,512); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(512,i); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(26,26);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function makeGrassTexture(){
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#497a3c';
+  ctx.fillRect(0,0,256,256);
+  for(let i=0;i<6000;i++){
+    const g = 85 + Math.random()*70;
+    ctx.fillStyle = `rgba(${40+Math.random()*30},${g},${35+Math.random()*25},0.35)`;
+    ctx.fillRect(Math.random()*256, Math.random()*256, 2, 3);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(40,40);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeAsphaltTexture(){
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#41454b';
+  ctx.fillRect(0,0,256,256);
+  for(let i=0;i<7000;i++){
+    const v = 55 + Math.random()*35;
+    ctx.fillStyle = `rgba(${v},${v},${v+4},0.35)`;
+    ctx.fillRect(Math.random()*256, Math.random()*256, 1.5, 1.5);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(28,28);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeGlassTexture(){
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0,0,0,512);
+  g.addColorStop(0,'#7fb7df');
+  g.addColorStop(0.45,'#3f79aa');
+  g.addColorStop(0.7,'#2f5c84');
+  g.addColorStop(1,'#5d92ba');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,512,512);
+  // 反光斜条
+  ctx.fillStyle = 'rgba(255,255,255,0.14)';
+  for(let i=-200;i<600;i+=120){
+    ctx.beginPath();
+    ctx.moveTo(i,0); ctx.lineTo(i+55,0); ctx.lineTo(i+220,512); ctx.lineTo(i+165,512);
+    ctx.closePath(); ctx.fill();
+  }
+  // 窗框
+  ctx.strokeStyle = 'rgba(225,235,245,0.88)';
+  ctx.lineWidth = 5;
+  for(let x=0;x<=512;x+=64){
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,512); ctx.stroke();
+  }
+  for(let y=0;y<=512;y+=85){
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(512,y); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function makeLibrarySignTexture(){
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#d9d4c8';
+  ctx.fillRect(0,0,512,128);
+  ctx.strokeStyle = 'rgba(120,112,98,0.45)';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(4,4,504,120);
+  ctx.font = 'bold 78px "STKaiti","KaiTi","PingFang SC",serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#b3892f';
+  ctx.shadowColor = 'rgba(0,0,0,0.35)';
+  ctx.shadowBlur = 4;
+  ctx.fillText('图 书 馆', 256, 68);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const pavingTex = makePavingTexture();
+const grassTex = makeGrassTexture();
+const asphaltTex = makeAsphaltTexture();
+const glassTex = makeGlassTexture();
+
+// ---------- 地面与道路 ----------
+const groundMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(520,520), groundMat);
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+function addGroundPlane(w,d,x,z,mat,y=0.02){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w,d), mat);
+  m.rotation.x = -Math.PI/2;
+  m.position.set(x,y,z);
+  m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+
+// 图书馆前大广场（仿截图铺砖广场）
+const plazaMat = new THREE.MeshStandardMaterial({ map: pavingTex, roughness: 0.86 });
+addGroundPlane(96, 78, 0, 34, plazaMat, 0.03);
+
+// 中轴大道 + 横向道路
+const roadMat = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.92 });
+addGroundPlane(14, 150, 0, 26, roadMat, 0.04);
+addGroundPlane(200, 10, 0, 66, roadMat, 0.04);
+addGroundPlane(200, 10, 0, -18, roadMat, 0.04);
+
+// ---------- 通用建模 ----------
+const boxGeo = new THREE.BoxGeometry(1,1,1);
+function addBox(w,h,d,x,y,z,mat,shadow=true){
+  const m = new THREE.Mesh(boxGeo, mat);
+  m.scale.set(w,h,d);
+  m.position.set(x,y,z);
+  m.castShadow = shadow;
+  m.receiveShadow = shadow;
+  scene.add(m);
+  return m;
+}
+
+const stoneMat = new THREE.MeshStandardMaterial({ color:0xdcd7cc, roughness:0.78 });
+const creamMat = new THREE.MeshStandardMaterial({ color:0xe7e1d3, roughness:0.72 });
+const darkTrimMat = new THREE.MeshStandardMaterial({ color:0x5d646b, roughness:0.65 });
+const redBrickMat = new THREE.MeshStandardMaterial({ color:0x8e3c32, roughness:0.82 });
+const glassMat = new THREE.MeshStandardMaterial({ map: glassTex, roughness:0.18, metalness:0.35 });
+const roofMat = new THREE.MeshStandardMaterial({ color:0xb5b9bd, roughness:0.75 });
+const poleMat = new THREE.MeshStandardMaterial({ color:0x22262a, roughness:0.6, metalness:0.3 });
+const trunkMat = new THREE.MeshStandardMaterial({ color:0x5e422b, roughness:0.95 });
+const leafMatA = new THREE.MeshStandardMaterial({ color:0x3e7a2d, roughness:0.9 });
+const leafMatB = new THREE.MeshStandardMaterial({ color:0x5a9138, roughness:0.9 });
+const leafRedMat = new THREE.MeshStandardMaterial({ color:0x9e3f2b, roughness:0.9 });
+
+// ---------- 核心地标：图书馆 ----------
+const libraryGroup = new THREE.Group();
+scene.add(libraryGroup);
+
+function addLibBox(w,h,d,x,y,z,mat){
+  const m = new THREE.Mesh(boxGeo, mat);
+  m.scale.set(w,h,d);
+  m.position.set(x,y,z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  libraryGroup.add(m);
+  return m;
+}
+
+// 台阶基座
+addLibBox(66, 1.2, 26, 0, 0.6, -26, stoneMat);
+addLibBox(58, 1.2, 22, 0, 1.8, -28, stoneMat);
+// 主体建筑
+addLibBox(60, 22, 20, 0, 13.2, -36, creamMat);
+// 玻璃幕墙主立面
+const frontGlass = new THREE.Mesh(new THREE.PlaneGeometry(54, 17), glassMat);
+frontGlass.position.set(0, 13.8, -25.92);
+frontGlass.castShadow = false;
+frontGlass.receiveShadow = true;
+libraryGroup.add(frontGlass);
+// 玻璃幕墙左右侧窗
+const sideGlassL = new THREE.Mesh(new THREE.PlaneGeometry(18, 14), glassMat);
+sideGlassL.position.set(-30.05, 13.5, -36);
+sideGlassL.rotation.y = -Math.PI/2;
+libraryGroup.add(sideGlassL);
+const sideGlassR = sideGlassL.clone();
+sideGlassR.position.x = 30.05;
+sideGlassR.rotation.y = Math.PI/2;
+libraryGroup.add(sideGlassR);
+
+// 顶部横梁与屋顶
+addLibBox(63, 1.6, 23, 0, 24.8, -36, stoneMat);
+addLibBox(64, 0.9, 24, 0, 25.8, -36, roofMat);
+
+// 中央门廊柱子
+for(let i=-3;i<=3;i++){
+  const cx = i*8.2;
+  if(Math.abs(cx) < 6) continue;
+  addLibBox(1.8, 22, 2.2, cx, 13.2, -24.2, stoneMat);
+}
+// 入口门楣与“图书馆”
+addLibBox(22, 2.2, 2.6, 0, 22.8, -23.8, stoneMat);
+const signMat = new THREE.MeshStandardMaterial({ map: makeLibrarySignTexture(), roughness:0.55 });
+const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(11, 2.75), signMat);
+signMesh.position.set(0, 18.2, -22.8);
+libraryGroup.add(signMesh);
+
+// 入口玻璃门
+const doorMat = new THREE.MeshStandardMaterial({ color:0x2c5a7c, roughness:0.15, metalness:0.45 });
+addLibBox(12, 9, 0.5, 0, 7.2, -24.6, doorMat);
+
+// 旗杆 + 红旗
+const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.22,26,10), new THREE.MeshStandardMaterial({ color:0xd8dde2, roughness:0.35, metalness:0.6 }));
+flagPole.position.set(0, 13, -12);
+flagPole.castShadow = true;
+scene.add(flagPole);
+
+const flagGeo = new THREE.PlaneGeometry(6.4, 4.2, 16, 8);
+const flagMat = new THREE.MeshStandardMaterial({ color:0xd92b22, side:THREE.DoubleSide, roughness:0.72 });
+const flag = new THREE.Mesh(flagGeo, flagMat);
+flag.position.set(3.2, 23.1, -12);
+flag.castShadow = true;
+scene.add(flag);
+const flagBasePositions = flagGeo.attributes.position.array.slice();
+
+// ---------- 其他建筑 ----------
+const buildings = [
+  { id:'library', name:'图书馆', x:0, z:-36, range:44 },
+  { id:'gate', name:'南校门', x:0, z:88, range:16 },
+  { id:'teach', name:'教学楼群', x:-38, z:14, range:30 },
+  { id:'dorm', name:'学生公寓', x:-56, z:52, range:30 },
+  { id:'canteen', name:'学生食堂', x:40, z:50, range:26 },
+  { id:'field', name:'田径操场', x:66, z:10, range:36 },
+  { id:'lake', name:'中心景观湖', x:-30, z:-52, range:34 },
+  { id:'training', name:'综合实训楼', x:42, z:-38, range:30 }
+];
+
+function addBuildingBlock(x,z,w,d,h,bodyMat,roofMat=roofMat){
+  addBox(w, h, d, x, h/2, z, bodyMat);
+  addBox(w+1.2, 1.0, d+1.2, x, h+0.5, z, roofMat);
+  // 正面玻璃窗带
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(w*0.82, h*0.62), glassMat);
+  win.position.set(x, h*0.52, z + d/2 + 0.06);
+  scene.add(win);
+}
+
+// 南校门
+addBox(4, 12, 4, -12, 6, 90, redBrickMat);
+addBox(4, 12, 4, 12, 6, 90, redBrickMat);
+addBox(28, 2.4, 4, 0, 12, 90, redBrickMat);
+addBox(12, 2.0, 0.6, 0, 10.8, 90.2, new THREE.MeshStandardMaterial({ color:0xe0b545, roughness:0.4, metalness:0.3 }));
+
+// 教学楼群
+addBuildingBlock(-40, 18, 26, 16, 20, creamMat);
+addBuildingBlock(-40, -8, 26, 16, 20, creamMat);
+addBuildingBlock(40, 18, 26, 16, 20, creamMat);
+addBuildingBlock(40, -8, 26, 16, 20, creamMat);
+
+// 宿舍
+addBuildingBlock(-58, 62, 28, 14, 19, new THREE.MeshStandardMaterial({ color:0xe6d6be, roughness:0.85 }));
+addBuildingBlock(-58, 40, 28, 14, 19, new THREE.MeshStandardMaterial({ color:0xe6d6be, roughness:0.85 }));
+
+// 食堂
+addBuildingBlock(42, 62, 28, 16, 12, new THREE.MeshStandardMaterial({ color:0xe9d6ac, roughness:0.82 }));
+addBuildingBlock(42, 38, 24, 14, 11, new THREE.MeshStandardMaterial({ color:0xe9d6ac, roughness:0.82 }));
+
+// 综合实训楼
+addBuildingBlock(44, -42, 30, 18, 22, new THREE.MeshStandardMaterial({ color:0xc9d2da, roughness:0.72 }));
+
+// 田径操场
+const trackMat = new THREE.MeshStandardMaterial({ color:0xa83c2e, roughness:0.9 });
+const fieldMat = new THREE.MeshStandardMaterial({ color:0x2d7433, roughness:0.95 });
+addGroundPlane(48, 30, 68, 10, trackMat, 0.06);
+addGroundPlane(36, 19, 68, 10, fieldMat, 0.08);
+// 跑道白线
+const lineMat = new THREE.MeshBasicMaterial({ color:0xffffff });
+addGroundPlane(30, 0.35, 68, 10, lineMat, 0.1);
+addGroundPlane(0.35, 16, 68, 10, lineMat, 0.1);
+
+// 景观湖
+const lakeMat = new THREE.MeshStandardMaterial({ color:0x2e6f9a, roughness:0.16, metalness:0.25 });
+addGroundPlane(44, 30, -32, -52, lakeMat, 0.07);
+// 湖边步道
+const pathMat = new THREE.MeshStandardMaterial({ color:0xbdb8ad, roughness:0.85 });
+addGroundPlane(50, 4, -32, -35.5, pathMat, 0.05);
+addGroundPlane(50, 4, -32, -68.5, pathMat, 0.05);
+
+// ---------- 树木 ----------
+const trunkGeo = new THREE.CylinderGeometry(0.35, 0.55, 5.2, 7);
+const crownGeoA = new THREE.IcosahedronGeometry(3.2, 1);
+const crownGeoB = new THREE.DodecahedronGeometry(2.6, 1);
+
+function addTree(x,z,scale=1, red=false){
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+  trunk.position.y = 2.6;
+  trunk.castShadow = true;
+  g.add(trunk);
+
+  const mat = red ? leafRedMat : (Math.random() > 0.5 ? leafMatA : leafMatB);
+  const c1 = new THREE.Mesh(crownGeoA, mat);
+  c1.position.set(0, 6.6, 0);
+  c1.scale.setScalar(1.05);
+  c1.castShadow = true;
+  g.add(c1);
+
+  const c2 = new THREE.Mesh(crownGeoB, mat);
+  c2.position.set(1.4, 5.6, 0.8);
+  c2.castShadow = true;
+  g.add(c2);
+
+  const c3 = new THREE.Mesh(crownGeoB, mat);
+  c3.position.set(-1.3, 5.8, -0.6);
+  c3.castShadow = true;
+  g.add(c3);
+
+  g.position.set(x, 0, z);
+  g.scale.setScalar(scale);
+  scene.add(g);
+}
+
+// 图书馆前对称景观树（仿截图）
+for(let i=-5;i<=5;i++){
+  if(Math.abs(i) < 2) continue;
+  addTree(i*8.8, -18, 1.15, Math.abs(i)===4);
+}
+for(let i=-5;i<=5;i++){
+  if(Math.abs(i) < 2) continue;
+  addTree(i*9.6, -4, 1.25, Math.abs(i)===3);
+}
+
+// 校园其他树
+for(let i=0;i<80;i++){
+  const x = (Math.random()-0.5)*220;
+  const z = (Math.random()-0.5)*220;
+  if(Math.abs(x)<12 && z>-20 && z<95) continue;
+  if(x>-56&&x<-8&&z>-68&&z<-36) continue;
+  if(x>44&&x<94&&z>-6&&z<26) continue;
+  if(Math.abs(x)<34 && Math.abs(z+30)<18) continue;
+  addTree(x, z, 0.8 + Math.random()*0.7, Math.random()<0.08);
+}
+
+// 广场柱灯
+for(let x=-40;x<=40;x+=10){
+  if(Math.abs(x)<6) continue;
+  addBox(0.5, 4.2, 0.5, x, 2.1, 6, poleMat);
+  addBox(1.1, 0.5, 1.1, x, 4.4, 6, new THREE.MeshStandardMaterial({ color:0xf3e8b8, emissive:0x443b15, emissiveIntensity:0.4 }));
+}
+for(let z=80;z>-20;z-=18){
+  addBox(0.35, 5, 0.35, -7.8, 2.5, z, poleMat);
+  addBox(0.9, 0.35, 0.9, -7.8, 5.15, z, new THREE.MeshStandardMaterial({ color:0xf5ebb8, emissive:0x554a1b, emissiveIntensity:0.5 }));
+  addBox(0.35, 5, 0.35, 7.8, 2.5, z, poleMat);
+  addBox(0.9, 0.35, 0.9, 7.8, 5.15, z, new THREE.MeshStandardMaterial({ color:0xf5ebb8, emissive:0x554a1b, emissiveIntensity:0.5 }));
+}
+
+// ---------- 第三人称人物（带背包） ----------
+const playerRoot = new THREE.Group();
+scene.add(playerRoot);
+
+const skinMat = new THREE.MeshStandardMaterial({ color:0xd9a77c, roughness:0.75 });
+const jacketMat = new THREE.MeshStandardMaterial({ color:0x1b4f78, roughness:0.78 });
+const pantsMat = new THREE.MeshStandardMaterial({ color:0x777b80, roughness:0.88 });
+const shoeMat = new THREE.MeshStandardMaterial({ color:0xdedede, roughness:0.7 });
+const bagMat = new THREE.MeshStandardMaterial({ color:0xd98a26, roughness:0.72 });
+const hairMat = new THREE.MeshStandardMaterial({ color:0x1b1a1a, roughness:0.8 });
+
+const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.25, 0.52), jacketMat);
+torso.position.y = 2.45; torso.castShadow = true; playerRoot.add(torso);
+
+const head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.62), skinMat);
+head.position.y = 3.42; head.castShadow = true; playerRoot.add(head);
+
+const hair = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.25, 0.68), hairMat);
+hair.position.y = 3.72; hair.castShadow = true; playerRoot.add(hair);
+
+// 背包
+const bag = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.95, 0.38), bagMat);
+bag.position.set(0, 2.5, 0.46); bag.castShadow = true; playerRoot.add(bag);
+const bagTop = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.24, 0.42), new THREE.MeshStandardMaterial({ color:0xf0a63c, roughness:0.7 }));
+bagTop.position.set(0, 3.02, 0.47); bagTop.castShadow = true; playerRoot.add(bagTop);
+const bagPocket = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.42, 0.16), new THREE.MeshStandardMaterial({ color:0xb86e16, roughness:0.8 }));
+bagPocket.position.set(0, 2.28, 0.68); bagPocket.castShadow = true; playerRoot.add(bagPocket);
+
+// 四肢
+function makeLimb(w,h,d,mat){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+  m.castShadow = true;
+  return m;
+}
+const armL = makeLimb(0.28, 1.05, 0.28, jacketMat);
+armL.position.set(-0.62, 2.4, 0);
+playerRoot.add(armL);
+const armR = makeLimb(0.28, 1.05, 0.28, jacketMat);
+armR.position.set(0.62, 2.4, 0);
+playerRoot.add(armR);
+
+const legL = makeLimb(0.34, 1.42, 0.36, pantsMat);
+legL.position.set(-0.26, 1.05, 0);
+playerRoot.add(legL);
+const legR = makeLimb(0.34, 1.42, 0.36, pantsMat);
+legR.position.set(0.26, 1.05, 0);
+playerRoot.add(legR);
+
+const shoeL = makeLimb(0.36, 0.22, 0.58, shoeMat);
+shoeL.position.set(-0.26, 0.24, 0.08);
+playerRoot.add(shoeL);
+const shoeR = makeLimb(0.36, 0.22, 0.58, shoeMat);
+shoeR.position.set(0.26, 0.24, 0.08);
+playerRoot.add(shoeR);
+
+// 初始位置：面对图书馆
+const player = { x:0, z:54, yaw:Math.PI, speed:0 };
+playerRoot.position.set(player.x, 0, player.z);
+playerRoot.rotation.y = player.yaw;
+
+// ---------- 相机与控制 ----------
+let camYaw = Math.PI;       // 看向 -z
+let camPitch = 0.22;
+let camDist = 8.2;
+let firstPerson = false;
+let isRunning = false;
+let walkPhase = 0;
+
+const keys = {};
+window.addEventListener('keydown', e=>{
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if(e.key === 'Shift') isRunning = true;
+  if(k === 'v') toggleView();
+});
+window.addEventListener('keyup', e=>{
+  const k = e.key.toLowerCase();
+  keys[k] = false;
+  if(e.key === 'Shift') isRunning = false;
+});
+
+// 触摸/鼠标拖视角
+let dragId = null, lastX=0, lastY=0;
+renderer.domElement.addEventListener('pointerdown', e=>{
+  dragId = e.pointerId; lastX = e.clientX; lastY = e.clientY;
+  renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener('pointermove', e=>{
+  if(e.pointerId !== dragId) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  camYaw -= dx * 0.0055;
+  camPitch = Math.max(0.06, Math.min(0.78, camPitch + dy * 0.0045));
+});
+renderer.domElement.addEventListener('pointerup', e=>{
+  if(e.pointerId === dragId) dragId = null;
+});
+renderer.domElement.addEventListener('pointercancel', ()=>{ dragId = null; });
+
+// 摇杆
+const joyWrap = document.getElementById('joyWrap');
+const joyKnob = document.getElementById('joyKnob');
+let joyId = null, joyCX=0, joyCY=0;
+let joyInput = { x:0, y:0 };
+function updateJoy(e){
+  const r = joyWrap.getBoundingClientRect();
+  joyCX = r.left + r.width/2;
+  joyCY = r.top + r.height/2;
+  const maxR = r.width * 0.34;
+  let dx = e.clientX - joyCX, dy = e.clientY - joyCY;
+  const d = Math.hypot(dx,dy);
+  if(d > maxR){ dx = dx/d*maxR; dy = dy/d*maxR; }
+  joyKnob.style.transform = `translate(${dx}px,${dy}px)`;
+  joyInput.x = dx / maxR;
+  joyInput.y = dy / maxR;
+}
+joyWrap.addEventListener('pointerdown', e=>{
+  joyId = e.pointerId;
+  joyWrap.setPointerCapture(e.pointerId);
+  updateJoy(e);
+  e.stopPropagation();
+});
+joyWrap.addEventListener('pointermove', e=>{
+  if(e.pointerId === joyId) updateJoy(e);
+});
+function resetJoy(){
+  joyId = null;
+  joyKnob.style.transform = 'translate(0,0)';
+  joyInput.x = 0; joyInput.y = 0;
+}
+joyWrap.addEventListener('pointerup', resetJoy);
+joyWrap.addEventListener('pointercancel', resetJoy);
+
+const runBtn = document.getElementById('runBtn');
+runBtn.addEventListener('pointerdown', e=>{
+  e.stopPropagation();
+  isRunning = !isRunning;
+  runBtn.classList.toggle('active', isRunning);
+});
+
+// 视角切换
+const camModeEl = document.getElementById('camMode');
+const locNameEl = document.getElementById('locName');
+function toggleView(){
+  firstPerson = !firstPerson;
+  document.getElementById('btnToggleView').textContent = firstPerson ? '第三人称 V' : '第一人称 V';
+  toast(firstPerson ? '已切换：第一人称' : '已切换：第三人称');
+}
+
+document.getElementById('btnToggleView').addEventListener('click', toggleView);
+document.getElementById('btnView').addEventListener('click', toggleView);
+
+// 天气/时间切换
+let isSunset = false;
+function setDayMode(day){
+  isSunset = !day;
+  skyMat.map.dispose();
+  skyMat.map = makeSkyTexture(day);
+  skyMat.needsUpdate = true;
+
+  if(day){
+    sun.color.set(0xfff4df);
+    sun.intensity = 2.4;
+    sun.position.set(70, 110, 60);
+    hemi.intensity = 1.05;
+    scene.fog.color.set(0xc9e0f5);
+    renderer.toneMappingExposure = 1.08;
+  }else{
+    sun.color.set(0xffb070);
+    sun.intensity = 1.9;
+    sun.position.set(-85, 42, 40);
+    hemi.intensity = 0.62;
+    scene.fog.color.set(0xe6b58d);
+    renderer.toneMappingExposure = 1.02;
+  }
+  document.getElementById('btnDay').classList.toggle('active', day);
+  document.getElementById('btnSunset').classList.toggle('active', !day);
+}
+document.getElementById('btnDay').addEventListener('click', ()=>setDayMode(true));
+document.getElementById('btnSunset').addEventListener('click', ()=>setDayMode(false));
+
+// 建筑导览菜单
+const menuEl = document.getElementById('menu');
+document.getElementById('btnTour').addEventListener('click', ()=> menuEl.classList.toggle('show'));
+document.getElementById('btnNear').addEventListener('click', ()=> menuEl.classList.toggle('show'));
+
+function teleportTo(id){
+  const go = {
+    gate: { x:0, z:78, yaw:Math.PI, name:'南校门' },
+    library:{ x:0, z:42, yaw:Math.PI, name:'图书馆' },
+    teach:{ x:-22, z:18, yaw:-0.7, name:'教学楼群' },
+    dorm:{ x:-34, z:52, yaw:0.9, name:'学生公寓' },
+    canteen:{ x:22, z:52, yaw:-0.9, name:'学生食堂' },
+    field:{ x:44, z:10, yaw:-1.4, name:'田径操场' },
+    lake:{ x:-12, z:-38, yaw:1.1, name:'中心景观湖' },
+    training:{ x:24, z:-30, yaw:-0.8, name:'综合实训楼' }
+  }[id];
+  if(!go) return;
+  player.x = go.x; player.z = go.z; player.yaw = go.yaw;
+  camYaw = go.yaw;
+  locNameEl.textContent = go.name;
+  menuEl.classList.remove('show');
+  toast('已传送至：' + go.name);
+}
+menuEl.querySelectorAll('button').forEach(b=>{
+  b.addEventListener('click', ()=> teleportTo(b.dataset.go));
+});
+
+document.getElementById('btnReset').addEventListener('click', ()=>{
+  player.x = 0; player.z = 54; player.yaw = Math.PI;
+  camYaw = Math.PI; camPitch = 0.22;
+  locNameEl.textContent = '图书馆';
+  toast('已回到图书馆广场');
+});
+
+// 画质切换
+let highQuality = true;
+document.getElementById('btnQuality').addEventListener('click', ()=>{
+  highQuality = !highQuality;
+  renderer.setPixelRatio(highQuality ? Math.min(devicePixelRatio,2) : 1);
+  renderer.shadowMap.enabled = highQuality;
+  scene.traverse(o=>{ if(o.isMesh) o.castShadow = highQuality && o.castShadow; });
+  document.getElementById('btnQuality').textContent = highQuality ? '精细' : '流畅';
+  toast(highQuality ? '画质：精细' : '画质：流畅');
+});
+
+// 碰撞：简化建筑包围
+const obstacles = [
+  { minX:-32, maxX:32, minZ:-48, maxZ:-22 }, // 图书馆
+  { minX:-54, maxX:-26, minZ:8, maxZ:28 },
+  { minX:-54, maxX:-26, minZ:-18, maxZ:2 },
+  { minX:26, maxX:54, minZ:8, maxZ:28 },
+  { minX:26, maxX:54, minZ:-18, maxZ:2 },
+  { minX:-72, maxX:-44, minZ:54, maxZ:70 },
+  { minX:-72, maxX:-44, minZ:32, maxZ:48 },
+  { minX:28, maxX:56, minZ:54, maxZ:70 },
+  { minX:30, maxX:54, minZ:32, maxZ:48 },
+  { minX:28, maxX:60, minZ:-52, maxZ:-32 }
+];
+function resolveCollision(nx, nz){
+  nx = Math.max(-120, Math.min(120, nx));
+  nz = Math.max(-120, Math.min(120, nz));
+  const r = 1.1;
+  for(const b of obstacles){
+    if(nx > b.minX-r && nx < b.maxX+r && nz > b.minZ-r && nz < b.maxZ+r){
+      const dl = Math.abs(nx - (b.minX-r));
+      const dr = Math.abs((b.maxX+r) - nx);
+      const dt = Math.abs(nz - (b.minZ-r));
+      const db = Math.abs((b.maxZ+r) - nz);
+      const m = Math.min(dl,dr,dt,db);
+      if(m === dl) nx = b.minX-r;
+      else if(m === dr) nx = b.maxX+r;
+      else if(m === dt) nz = b.minZ-r;
+      else nz = b.maxZ+r;
+    }
+  }
+  return [nx,nz];
+}
+
+// 距离显示
+function updateHUD(){
+  const dist = Math.round(Math.hypot(player.x - 0, player.z - (-26)));
+  camModeEl.textContent = `— ${firstPerson ? '第一人称' : '第三人称'} | 距图书馆 ${dist} 米`;
+  if(dist < 18) locNameEl.textContent = '图书馆';
+  else if(player.z > 74) locNameEl.textContent = '南校门';
+  else if(player.z > 26 && Math.abs(player.x) < 20) locNameEl.textContent = '中心广场';
+  else if(player.x < -24 && player.z > 28) locNameEl.textContent = '宿舍生活区';
+  else if(player.x > 24 && player.z > 28) locNameEl.textContent = '食堂生活区';
+  else if(player.x > 34 && player.z < 32) locNameEl.textContent = '田径运动场';
+  else if(player.x < -10 && player.z < -26) locNameEl.textContent = '中心景观湖';
+  else locNameEl.textContent = '校园道路';
+}
+
+// 红旗飘动
+function animateFlag(time){
+  const pos = flag.geometry.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const ox = flagBasePositions[i*3];
+    const oy = flagBasePositions[i*3+1];
+    const wave = Math.sin(ox * 1.2 + time * 3.5) * 0.28 * ((ox + 3.2) / 6.4);
+    pos.setZ(i, wave);
+    pos.setY(i, oy + Math.sin(ox * 0.9 + time * 2.2) * 0.08);
+  }
+  pos.needsUpdate = true;
+}
+
+// 人物走路动画
+function animatePlayer(dt, moving){
+  if(moving){
+    walkPhase += dt * (isRunning ? 12.5 : 8.2);
+    const swing = Math.sin(walkPhase) * (isRunning ? 0.75 : 0.48);
+    armL.rotation.x = swing;
+    armR.rotation.x = -swing;
+    legL.rotation.x = -swing * 0.85;
+    legR.rotation.x = swing * 0.85;
+    shoeL.position.z = 0.08 + Math.sin(walkPhase) * 0.16;
+    shoeR.position.z = 0.08 - Math.sin(walkPhase) * 0.16;
+    torso.position.y = 2.45 + Math.abs(Math.sin(walkPhase)) * 0.045;
+  }else{
+    armL.rotation.x *= 0.82;
+    armR.rotation.x *= 0.82;
+    legL.rotation.x *= 0.82;
+    legR.rotation.x *= 0.82;
+    shoeL.position.z = 0.08; shoeR.position.z = 0.08;
+    torso.position.y = 2.45;
+  }
+}
+
+// ---------- 主循环 ----------
+let last = performance.now();
+function animate(now){
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const time = now * 0.001;
+
+  // 输入
+  let kx = 0, ky = 0;
+  if(keys['w'] || keys['arrowup']) ky -= 1;
+  if(keys['s'] || keys['arrowdown']) ky += 1;
+  if(keys['a'] || keys['arrowleft']) kx -= 1;
+  if(keys['d'] || keys['arrowright']) kx += 1;
+
+  let ix = joyInput.x + kx;
+  let iy = joyInput.y + ky;
+  const il = Math.hypot(ix,iy);
+  if(il > 1){ ix /= il; iy /= il; }
+
+  const moving = Math.hypot(ix,iy) > 0.08;
+  if(moving){
+    const speed = isRunning ? 12.5 : 6.2;
+    // 相机朝向为基准
+    const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
+    // 相机看向 -z 时，前方向量
+    const forwardX = -Math.sin(camYaw);
+    const forwardZ = -Math.cos(camYaw);
+    const rightX = Math.cos(camYaw);
+    const rightZ = -Math.sin(camYaw);
+
+    // 摇杆向上 iy<0 为前进
+    const dx = rightX * ix + forwardX * (-iy);
+    const dz = rightZ * ix + forwardZ * (-iy);
+    const len = Math.hypot(dx,dz) || 1;
+    const nx = player.x + (dx/len) * speed * dt;
+    const nz = player.z + (dz/len) * speed * dt;
+    const [rx, rz] = resolveCollision(nx, nz);
+    player.x = rx; player.z = rz;
+
+    const targetYaw = Math.atan2(dx, dz);
+    let diff = targetYaw - player.yaw;
+    while(diff > Math.PI) diff -= Math.PI * 2;
+    while(diff < -Math.PI) diff += Math.PI * 2;
+    player.yaw += diff * Math.min(1, dt * 12);
+  }
+
+  animatePlayer(dt, moving);
+  playerRoot.position.set(player.x, 0, player.z);
+  playerRoot.rotation.y = player.yaw;
+
+  // 相机更新
+  if(firstPerson){
+    const eyeY = 3.55;
+    camera.position.set(player.x, eyeY, player.z);
+    const lookX = player.x + Math.sin(player.yaw) * 10;
+    const lookZ = player.z + Math.cos(player.yaw) * 10;
+    camera.lookAt(lookX, eyeY + Math.sin(camPitch)*2, lookZ);
+    playerRoot.visible = false;
+  }else{
+    playerRoot.visible = true;
+    const fx = Math.sin(camYaw);
+    const fz = Math.cos(camYaw);
+    const dist = camDist;
+    const targetX = player.x;
+    const targetY = 2.7;
+    const targetZ = player.z;
+
+    // 相机在角色后方
+    const desiredX = targetX + fx * dist * Math.cos(camPitch);
+    const desiredY = targetY + 2.2 + Math.sin(camPitch) * dist;
+    const desiredZ = targetZ + fz * dist * Math.cos(camPitch);
+
+    camera.position.lerp(new THREE.Vector3(desiredX, desiredY, desiredZ), Math.min(1, dt * 7));
+    camera.lookAt(targetX, targetY + 0.4, targetZ);
+  }
+
+  skyDome.position.copy(camera.position);
+  animateFlag(time);
+  updateHUD();
+
+  renderer.render(scene, camera);
+}
+
+// 窗口自适应
+window.addEventListener('resize', ()=>{
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+loadingEl.style.display = 'none';
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
